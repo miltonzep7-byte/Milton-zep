@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Sazón</string>
+    <string name="app_tagline">Tus recetas de video, organizadas en segundos</string>
+    <string name="auth_headline">De tus videos favoritos a tu mesa</string>
+    <string name="auth_subtitle">Comparte o importa enlaces de TikTok, Instagram y Facebook. Extraemos ingredientes y pasos automáticamente con IA.</string>
+    <string name="auth_sign_in_google">Continuar con Google</string>
+    <string name="auth_footer_note">Tus recetas se sincronizan de forma privada en tu cuenta.</string>
+
+    <string name="nav_recipes">Recetario</string>
+    <string name="nav_import">Importar</string>
+    <string name="nav_categories">Categorías</string>
+
+    <string name="cd_app_logo">Logo de Sazón</string>
+    <string name="cd_auth_hero">Mesa de cocina rústica con ingredientes frescos y pasta</string>
+    <string name="cd_empty_recipes">Cuaderno de recetas abierto con tomates cherry y romero</string>
+    <string name="cd_import_banner">Ingredientes frescos y especias sobre mesa de madera</string>
+    <string name="cd_recipe_thumbnail">Vista previa de la receta</string>
+    <string name="cd_favorite_add">Guardar en favoritos</string>
+    <string name="cd_favorite_remove">Quitar de favoritos</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_edit_recipe">Editar receta</string>
+    <string name="cd_delete_recipe">Eliminar receta</string>
+    <string name="cd_share_ingredients">Compartir lista de ingredientes</string>
+    <string name="cd_open_source">Abrir video original</string>
+    <string name="cd_paste_link">Pegar enlace del portapapeles</string>
+    <string name="cd_clear_text">Limpiar texto</string>
+    <string name="cd_add_recipe">Agregar receta</string>
+    <string name="cd_add_category">Nueva categoría</string>
+    <string name="cd_delete_category">Eliminar categoría</string>
+    <string name="cd_increase_servings">Aumentar porciones</string>
+    <string name="cd_decrease_servings">Reducir porciones</string>
+    <string name="cd_sign_out">Cerrar sesión</string>
+    <string name="cd_pick_video">Elegir video de la galería</string>
+    <string name="cd_remove_video">Quitar video seleccionado</string>
+</resources>

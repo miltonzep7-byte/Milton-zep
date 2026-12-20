@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A saved cooking recipe extracted from TikTok, Instagram, Facebook, local video, or entered manually.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Recipe title (1-120 chars)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short appetizing description (0-400 chars)."
+        },
+        "sourcePlatform": {
+          "type": "string",
+          "enum": ["TIKTOK", "INSTAGRAM", "FACEBOOK", "VIDEO_LOCAL", "MANUAL"],
+          "description": "Origin platform of the recipe."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Optional original social video URL (0-1000 chars)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Recipe category name (1-60 chars)."
+        },
+        "prepTimeMinutes": {
+          "type": "integer",
+          "description": "Preparation time in minutes (0-1440)."
+        },
+        "cookTimeMinutes": {
+          "type": "integer",
+          "description": "Cooking time in minutes (0-1440)."
+        },
+        "servings": {
+          "type": "integer",
+          "description": "Number of servings (1-100)."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Fácil", "Media", "Difícil"],
+          "description": "Recipe difficulty level."
+        },
+        "ingredients": {
+          "type": "array",
+          "description": "List of ingredients with quantities (max 100 items)."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Sequential preparation instructions (max 100 items)."
+        },
+        "tips": {
+          "type": "string",
+          "description": "Optional chef tips or notes (0-1000 chars)."
+        },
+        "authorHandle": {
+          "type": "string",
+          "description": "Optional creator username or channel handle (0-100 chars)."
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Optional preview image URL (0-1500 chars)."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the recipe is marked as favorite."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "summary",
+        "sourcePlatform",
+        "category",
+        "prepTimeMinutes",
+        "cookTimeMinutes",
+        "servings",
+        "difficulty",
+        "ingredients",
+        "steps",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Custom user-defined recipe category for organizing saved recipes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the category (1-40 chars)."
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier mapped to Material Icons in UI (1-40 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "iconKey", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/recipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/Recipe" },
+      "description": "Per-user saved recipes subcollection isolated strictly to the owner."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Per-user custom recipe categories isolated strictly to the owner."
+    }
+  }
+}

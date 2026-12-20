@@ -1,0 +1,146 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidRecipe(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.summary is string &&
+             data.summary.size() <= 400 &&
+             data.sourcePlatform is string &&
+             data.sourcePlatform in ['TIKTOK', 'INSTAGRAM', 'FACEBOOK', 'VIDEO_LOCAL', 'MANUAL'] &&
+             isValidOptionalString(data, 'sourceUrl', 1000) &&
+             data.category is string &&
+             data.category.size() >= 1 &&
+             data.category.size() <= 60 &&
+             data.prepTimeMinutes is int &&
+             data.prepTimeMinutes >= 0 &&
+             data.prepTimeMinutes <= 1440 &&
+             data.cookTimeMinutes is int &&
+             data.cookTimeMinutes >= 0 &&
+             data.cookTimeMinutes <= 1440 &&
+             data.servings is int &&
+             data.servings >= 1 &&
+             data.servings <= 100 &&
+             data.difficulty is string &&
+             data.difficulty in ['Fácil', 'Media', 'Difícil'] &&
+             data.ingredients is list &&
+             data.ingredients.size() <= 100 &&
+             (data.ingredients.size() == 0 || data.ingredients[0] is string) &&
+             data.steps is list &&
+             data.steps.size() <= 100 &&
+             (data.steps.size() == 0 || data.steps[0] is string) &&
+             isValidOptionalString(data, 'tips', 1000) &&
+             isValidOptionalString(data, 'authorHandle', 100) &&
+             isValidOptionalString(data, 'thumbnailUrl', 1500) &&
+             data.favorite is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCategory(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.iconKey is string &&
+             data.iconKey.size() >= 1 &&
+             data.iconKey.size() <= 40 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/recipes/{recipeId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(recipeId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(recipeId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'summary', 'sourcePlatform', 'category',
+                         'prepTimeMinutes', 'cookTimeMinutes', 'servings', 'difficulty',
+                         'ingredients', 'steps', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'summary', 'sourcePlatform', 'sourceUrl',
+                         'category', 'prepTimeMinutes', 'cookTimeMinutes', 'servings',
+                         'difficulty', 'ingredients', 'steps', 'tips', 'authorHandle',
+                         'thumbnailUrl', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidRecipe(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(recipeId) &&
+                       isValidRecipe(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'summary', 'sourcePlatform', 'sourceUrl', 'category',
+                           'prepTimeMinutes', 'cookTimeMinutes', 'servings', 'difficulty',
+                           'ingredients', 'steps', 'tips', 'authorHandle', 'thumbnailUrl',
+                           'favorite', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(recipeId);
+    }
+
+    match /users/{userId}/categories/{categoryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(categoryId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(categoryId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'iconKey', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'iconKey', 'createdAt', 'updatedAt']) &&
+                       isValidCategory(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(categoryId) &&
+                       isValidCategory(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'iconKey', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(categoryId);
+    }
+  }
+}

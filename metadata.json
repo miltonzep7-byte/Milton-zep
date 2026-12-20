@@ -1,0 +1,6 @@
+{
+  "name": "Sazón",
+  "description": "Guarda recetas de cocina de Facebook, TikTok e Instagram, extrae ingredientes y pasos automáticamente desde videos y organízalas por categorías.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
